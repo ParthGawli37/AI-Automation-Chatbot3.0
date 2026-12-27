@@ -5,6 +5,8 @@ import os
 import keyring
 from openai import OpenAI, OpenAIError
 
+import details
+
 INSTRUCTIONS = (
     "You are Jarvis, a friendly voice assistant. Answer in one or two short sentences "
     "of plain text, because your answer is read aloud."
@@ -41,11 +43,13 @@ SERVICES = [
 # Ollama runs AI models on this computer: https://ollama.com
 LOCAL_URL = "http://127.0.0.1:11434/v1"
 
-NOTHING_FOUND = "I have no AI model to answer with. Save an API key on this computer, or start Ollama."
+NOTHING_FOUND = "I have no AI model to answer with. Enter an API key in my_details.py, or start Ollama."
 
 
 def saved_key(variable, name):
-    """Return a key from the environment, or from the password store that Sentinel also uses."""
+    """Return a key from my_details.py, the environment, or the password store that Sentinel also uses."""
+    if details.api_key(name):
+        return details.api_key(name)
     if os.environ.get(variable):
         return os.environ[variable]
     try:

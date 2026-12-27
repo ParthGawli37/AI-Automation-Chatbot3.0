@@ -16,29 +16,34 @@ python main.py
 
 `mainASSISTENTjarvis.py` is a second version that can also read the news.
 
+## Enter your keys and mobile numbers
+
+The first start makes a file named `my_details.py`. Open it and replace these texts:
+
+| Text | Put in |
+|---|---|
+| `ENTER API KEY HERE` | An API key. One of Groq, Gemini, NVIDIA (`nim`) or OpenRouter is enough |
+| `ENTER MOBILE NUMBER HERE` | The number of the person to message on WhatsApp, with its country code, such as `+91` |
+
+Then start Jarvis again. Git ignores `my_details.py`, so your keys and numbers stay on your computer. Don't put them in
+`my_details.example.py`, because that file is published.
+
+`newsapi` is for the news command and needs a key from [newsapi.org](https://newsapi.org).
+
 ## Where the AI answers come from
 
-No key is stored in this project. Jarvis looks for one on your computer, in this order, and uses the first that works:
+Jarvis tries Groq, Gemini, NVIDIA and OpenRouter in that order, and uses the first one with a key that works. If there
+is none, it uses the first model installed in [Ollama](https://ollama.com) on your computer. That is free and needs no
+key: install Ollama, then run `ollama pull qwen3.5:4b`.
 
-| Service | Name in the password store | Environment variable |
-|---|---|---|
-| Groq | `groq` | `GROQ_API_KEY` |
-| Gemini | `gemini` | `GEMINI_API_KEY` |
-| NVIDIA | `nim` | `NVIDIA_API_KEY` |
-| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` |
-
-If there is no key, or none of them works, Jarvis uses the first model installed in
-[Ollama](https://ollama.com) on your computer. That is free and needs no key: install Ollama, then run
-`ollama pull qwen3.5:4b`.
-
-To save a key in the Windows password store, run this and paste the key when asked:
+A key can also come from an environment variable (`GROQ_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY`,
+`OPENROUTER_API_KEY`, `NEWS_API_KEY`) or from the Windows password store:
 
 ```powershell
 python -m keyring set sentinel groq
 ```
 
-Keys saved by Sentinel are found automatically, because Jarvis reads the same place. For the news command, save a
-key from [newsapi.org](https://newsapi.org) in the same way under the name `newsapi`.
+Keys saved by Sentinel are found automatically, because Jarvis reads the same place.
 
 ## What you can say
 

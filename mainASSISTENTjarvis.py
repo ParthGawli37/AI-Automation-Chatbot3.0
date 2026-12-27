@@ -16,7 +16,7 @@ import os
 import sys
 import ctypes
 import cv2
-from contact import whatsapp
+from details import mobile_number
 
 
 def searchOnGoogle(query):
@@ -35,11 +35,15 @@ def searchOnYoutube():
 def send_whatsapp_message():
     speak("Whom should I send this message?")
     name = takeCommand().lower()
+    recipient = mobile_number(name)
+    if not recipient:
+        speak(f"Enter the mobile number of {name} in my_details.py first")
+        return
     speak("What message should I send?")
     message = takeCommand()
     send_at = datetime.datetime.now() + datetime.timedelta(minutes=2)
     try:
-        pywhatkit.sendwhatmsg(f'+91{whatsapp[name]}', message, send_at.hour, send_at.minute)
+        pywhatkit.sendwhatmsg(recipient, message, send_at.hour, send_at.minute)
         speak("Message sent successfully")
     except Exception as e:
         print(e)
@@ -90,7 +94,7 @@ def tell_joke():
 def get_news():
     api_key_news = saved_key("NEWS_API_KEY", "newsapi")
     if not api_key_news:
-        speak("I need a key from newsapi.org to read the news.")
+        speak("Enter a key from newsapi.org in my_details.py to hear the news.")
         return
     url = f"https://newsapi.org/v2/top-headlines?country=us&apiKey={api_key_news}"
     response = requests.get(url)

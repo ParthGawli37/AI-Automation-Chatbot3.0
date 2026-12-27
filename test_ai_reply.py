@@ -48,6 +48,7 @@ class ReplyTest(unittest.TestCase):
             mock.patch.object(ai_reply, "SERVICES", services),
             mock.patch.object(ai_reply, "LOCAL_URL", self.url),
             mock.patch.dict(ai_reply.os.environ, clear=True),
+            mock.patch.object(ai_reply.details.my_details, "API_KEYS", {"groq": "ENTER API KEY HERE"}),
             mock.patch.object(ai_reply.keyring, "get_password", lambda service, name: self.saved.get(name)),
         ):
             patch.start()
@@ -56,6 +57,17 @@ class ReplyTest(unittest.TestCase):
     def test_uses_the_key_saved_on_the_computer(self):
         self.saved["groq"] = "good"
         self.assertEqual(ai_reply.Reply("hello"), "answer from openai/gpt-oss-20b")
+
+    def test_uses_the_key_entered_in_my_details(self):
+        ai_reply.details.my_details.API_KEYS["groq"] = "good"
+        self.assertEqual(ai_reply.Reply("hello"), "answer from openai/gpt-oss-20b")
+
+    def test_finds_only_mobile_numbers_that_are_entered(self):
+        contacts = {"amey": "+910000000000", "om": "ENTER MOBILE NUMBER HERE"}
+        with mock.patch.object(ai_reply.details.my_details, "CONTACTS", contacts):
+            self.assertEqual(ai_reply.details.mobile_number("Amey"), "+910000000000")
+            self.assertIsNone(ai_reply.details.mobile_number("om"))
+            self.assertIsNone(ai_reply.details.mobile_number("someone else"))
 
     def test_uses_a_key_from_the_environment(self):
         ai_reply.os.environ["GEMINI_API_KEY"] = "good"

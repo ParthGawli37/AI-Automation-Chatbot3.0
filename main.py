@@ -1,4 +1,5 @@
 from ai_reply import Reply
+from details import mobile_number
 import time
 import pyttsx3
 import speech_recognition as sr
@@ -73,23 +74,15 @@ def tell_joke():
     speak(joke)
 
 def send_whatsapp_msg(name, message):
-    contacts = {
-        'pappa': '+91 9930008990',
-        'ayush': '+91 7718068314',
-        'om': '+91 9224477282',
-        'Amey': '+91 8828067521',
-        'parth': '+91 8779781370'
-    }
-
-    if name.lower() not in contacts:
-        print(f"Error: {name} not found in contacts.")
+    recipient = mobile_number(name)
+    if not recipient:
+        speak(f"Enter the mobile number of {name} in my_details.py first")
         return
 
-    recipient = contacts[name.lower()]
     send_at = datetime.datetime.now() + datetime.timedelta(minutes=2)
 
     pywhatkit.sendwhatmsg(recipient, message, send_at.hour, send_at.minute)
-    print(f"Message sent to {name} ({recipient}): {message}")
+    print(f"Message sent to {name}: {message}")
 
 def take_screenshot():
     speak("Taking Screenshot")
