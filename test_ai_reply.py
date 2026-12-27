@@ -63,11 +63,16 @@ class ReplyTest(unittest.TestCase):
         self.assertEqual(ai_reply.Reply("hello"), "answer from openai/gpt-oss-20b")
 
     def test_finds_only_mobile_numbers_that_are_entered(self):
-        contacts = {"amey": "+910000000000", "om": "ENTER MOBILE NUMBER HERE"}
+        contacts = {"friend": "+910000000000", "mummy": "ENTER MOBILE NUMBER HERE"}
         with mock.patch.object(ai_reply.details.my_details, "CONTACTS", contacts):
-            self.assertEqual(ai_reply.details.mobile_number("Amey"), "+910000000000")
-            self.assertIsNone(ai_reply.details.mobile_number("om"))
+            self.assertEqual(ai_reply.details.mobile_number("Friend"), "+910000000000")
+            self.assertIsNone(ai_reply.details.mobile_number("mummy"))
             self.assertIsNone(ai_reply.details.mobile_number("someone else"))
+
+    def test_uses_the_name_only_when_it_is_entered(self):
+        for entered, shown in (("ENTER YOUR NAME HERE", "You"), ("Asha", "Asha")):
+            with mock.patch.object(ai_reply.details.my_details, "YOUR_NAME", entered):
+                self.assertEqual(ai_reply.details.user_name(), shown)
 
     def test_uses_a_key_from_the_environment(self):
         ai_reply.os.environ["GEMINI_API_KEY"] = "good"

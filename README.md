@@ -3,6 +3,22 @@
 Jarvis is a voice assistant for Windows. It listens, runs simple commands on your computer, and answers
 everything else with an AI model.
 
+This is a template. It comes with example data, and you make it yours by filling in one file with your name, an AI key
+and your contacts.
+
+## What it automates
+
+| Say | Jarvis does |
+|---|---|
+| "Google search weather in Mumbai" | Opens the search results in your browser |
+| "YouTube search" | Asks which video, then opens the results |
+| "Open Notepad" | Starts the app |
+| "Take a screenshot" | Saves `screenshot.png` |
+| "Send message" | Asks who and what, then sends it on WhatsApp |
+| "Set alarm" | Asks for a time and beeps when it comes |
+| "Battery status" | Reads out the battery level |
+| "What is machine learning" | Answers with an AI model |
+
 ## Set it up
 
 You need Windows, a microphone and Python 3.12 or 3.13.
@@ -16,16 +32,19 @@ python main.py
 
 `mainASSISTENTjarvis.py` is a second version that can also read the news.
 
-## Enter your keys and mobile numbers
+## Make it yours
 
 The first start makes a file named `my_details.py`. Open it and replace these texts:
 
 | Text | Put in |
 |---|---|
+| `ENTER YOUR NAME HERE` | The name Jarvis shows next to what you say |
 | `ENTER API KEY HERE` | An API key. One of Groq, Gemini, NVIDIA (`nim`) or OpenRouter is enough |
 | `ENTER MOBILE NUMBER HERE` | The number of the person to message on WhatsApp, with its country code, such as `+91` |
 
-Then start Jarvis again. Git ignores `my_details.py`, so your keys and numbers stay on your computer. Don't put them in
+In the list of contacts, you can also change `mummy`, `pappa` and `friend`, or add more names.
+
+Then start Jarvis again. Git ignores `my_details.py`, so your name, keys and numbers stay on your computer. Don't put them in
 `my_details.example.py`, because that file is published.
 
 `newsapi` is for the news command and needs a key from [newsapi.org](https://newsapi.org).
@@ -55,7 +74,8 @@ introduce your self, bye.
 
 ## Good to know
 
-- Everything Jarvis hears is saved in `voice_input.db`. Do not publish that file if it holds anything private.
+- Everything Jarvis hears is saved in `voice_input.db`. Git ignores that file, so your recordings stay on your computer.
+  `voice_input.example.db` shows what it looks like, with made-up commands.
 - "Open code" expects PyCharm at one fixed path in `main.py`. Change it to match your computer.
 - `face_test.py` is an unfinished experiment and does not run on its own.
 
