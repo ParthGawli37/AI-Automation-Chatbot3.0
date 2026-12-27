@@ -16,7 +16,7 @@ import os
 import sys
 import ctypes
 import cv2
-from details import mobile_number
+from details import mobile_number, user_name
 
 
 def searchOnGoogle(query):
@@ -145,7 +145,7 @@ def greet():
     speak("I am Jarvis. How can I assist you?")
 
 def introduce():
-    speak("My name is Jarvis. I am an AI virtual assistant created by Parth , Ayush , Om , Amey . I can help you with a variety of tasks including searching the web, playing music, setting alarms, taking notes, and much more.")
+    speak("My name is Jarvis. I am an AI virtual assistant. I can help you with a variety of tasks including searching the web, playing music, setting alarms, taking notes, and much more.")
 
 def thank():
     speak("Thank you for creating me. It's a pleasure to serve you!")
@@ -170,7 +170,7 @@ def takeCommand():
     try:
         print("Recognizing.....")
         query = r.recognize_google(audio, language='en-in')
-        print("Parth Said: {} \n".format(query))
+        print("{} Said: {} \n".format(user_name(), query))
         c.execute("INSERT INTO voice_input (input) VALUES (?)", (query,))
         conn.commit()
 

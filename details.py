@@ -20,3 +20,7 @@ def api_key(name):
 
 def mobile_number(name):
     return filled_in(my_details.CONTACTS.get(name.lower()))
+
+
+def user_name():
+    return filled_in(getattr(my_details, "YOUR_NAME", None)) or "You"

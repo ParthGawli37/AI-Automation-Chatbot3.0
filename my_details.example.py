@@ -1,6 +1,9 @@
 # Your private details. Jarvis copies this file to my_details.py the first time it starts.
 # Fill in my_details.py, not this file: Git ignores my_details.py, so it is never published.
 
+# Jarvis shows this name next to what you say.
+YOUR_NAME = "ENTER YOUR NAME HERE"
+
 # One key is enough. Anything you leave as it is gets skipped.
 API_KEYS = {
     "groq": "ENTER API KEY HERE",
@@ -14,8 +17,5 @@ API_KEYS = {
 CONTACTS = {
     "pappa": "ENTER MOBILE NUMBER HERE",
     "mummy": "ENTER MOBILE NUMBER HERE",
-    "ayush": "ENTER MOBILE NUMBER HERE",
-    "om": "ENTER MOBILE NUMBER HERE",
-    "amey": "ENTER MOBILE NUMBER HERE",
-    "parth": "ENTER MOBILE NUMBER HERE",
+    "friend": "ENTER MOBILE NUMBER HERE",
 }
