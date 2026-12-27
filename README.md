@@ -3,6 +3,8 @@
 Jarvis is a voice assistant for Windows. It listens, runs simple commands on your computer, and answers
 everything else with an AI model.
 
+Created by [Parth Gawli](https://github.com/ParthGawli37).
+
 This is a template. It comes with example data, and you make it yours by filling in one file with your name, an AI key
 and your contacts.
 
