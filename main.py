@@ -128,7 +128,7 @@ def greet():
     speak("I am Jarvis. How can I assist you?")
 
 def introduce():
-    speak("My name is Jarvis. I am an AI virtual assistant. I can help you with a variety of tasks including searching the web, playing music, setting alarms, taking notes, and much more.")
+    speak("My name is Jarvis. I am an AI virtual assistant created by Parth. I can help you with a variety of tasks including searching the web, playing music, setting alarms, taking notes, and much more.")
 
 def thank():
     speak("Thank you for creating me. It's a pleasure to serve you!")
