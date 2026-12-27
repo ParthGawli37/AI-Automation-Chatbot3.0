@@ -1,5 +1,5 @@
-import openai
-from api_key import api_data
+from ai_reply import Reply, saved_key
+import time
 import pyttsx3
 import speech_recognition as sr
 import webbrowser
@@ -13,23 +13,11 @@ import winsound
 import datetime
 import pywhatkit
 import os
+import sys
 import ctypes
 import cv2
-from api_key import api_key_news
 from contact import whatsapp
 
-
-openai.api_key=api_data
-
-completion=openai.Completion()
-
-def Reply(question):
-    prompt=f'Parth: {question}\n Jarvis: '
-    if 'thank you' in question:
-        return "You're welcome."
-    response=completion.create(prompt=prompt, engine="text-davinci-002", stop=['\Parth'], max_tokens=124)
-    answer=response.choices[0].text.strip()
-    return answer
 
 def searchOnGoogle(query):
     query = query.replace(" ", "+")
@@ -44,29 +32,14 @@ def searchOnYoutube():
     webbrowser.get().open(url)
     speak(f"Playing {video} on YouTube.")
 
-def PlayOnYoutube():
-    speak("What video should I search?")
-    video = takeCommand()
-    query = video.replace(' ', '+')
-    url = f"https://www.youtube.com/results?search_query={query}"
-    webbrowser.get().open(url)
-    speak(f"Searching for {video} on YouTube.")
-    video_results = pafy.search(query)
-    first_video = video_results[0]
-    best_stream = first_video.getbest()
-    media_player = vlc.MediaPlayer(best_stream.url)
-    media_player.play()
-    speak(f"Now playing {first_video.title} on YouTube.")
-
 def send_whatsapp_message():
     speak("Whom should I send this message?")
     name = takeCommand().lower()
     speak("What message should I send?")
     message = takeCommand()
-    hour = datetime.datetime.now().strftime('%I')
-    minute = datetime.datetime.now().strftime('%M')
+    send_at = datetime.datetime.now() + datetime.timedelta(minutes=2)
     try:
-        pywhatkit.sendwhatmsg(f'+91{whatsapp[name]}', message, int(hour), int(minute)+1)
+        pywhatkit.sendwhatmsg(f'+91{whatsapp[name]}', message, send_at.hour, send_at.minute)
         speak("Message sent successfully")
     except Exception as e:
         print(e)
@@ -82,7 +55,9 @@ def set_alarm():
 
     try:
         alarm_time_str = r.recognize_google(audio)
-        datetime.datetime.strptime(alarm_time_str, '%I:%M:%S %p')
+        spoken = alarm_time_str.upper().replace('.', '')
+        time_format = '%I:%M:%S %p' if spoken.count(':') == 2 else '%I:%M %p'
+        alarm_time_str = datetime.datetime.strptime(spoken, time_format).strftime('%I:%M:%S %p')
     except (ValueError, sr.UnknownValueError, sr.RequestError):
         print("Invalid time format! Please speak the time in 'HH:MM:SS AM/PM' format.")
         speak("Invalid time format! Please speak the time in 'HH:MM:SS AM/PM' format.")
@@ -112,7 +87,11 @@ def tell_joke():
     joke = random.choice(jokes)
     speak(joke)
 
-def get_news(api_key_news):
+def get_news():
+    api_key_news = saved_key("NEWS_API_KEY", "newsapi")
+    if not api_key_news:
+        speak("I need a key from newsapi.org to read the news.")
+        return
     url = f"https://newsapi.org/v2/top-headlines?country=us&apiKey={api_key_news}"
     response = requests.get(url)
     articles = response.json()["articles"]
@@ -134,12 +113,16 @@ def take_selfie():
     cap = cv2.VideoCapture(0)
     ret, frame = cap.read()
     cap.release()
+
+    if not ret:
+        speak('I could not use the camera')
+        return
     cv2.imwrite('selfie.jpg', frame)
     print('Selfie taken and saved as selfie.jpg')
     speak('Selfie taken and saved as selfie.jpg')
 
 
-engine = pyttsx3.init('sapi5')
+engine = pyttsx3.init()
 voices = engine.getProperty('voices')
 engine.setProperty('voice', voices[0].id)
 
@@ -192,76 +175,85 @@ def takeCommand():
         return "None"
     return query
 
+def handle(query):
+    if 'open youtube' in query:
+        webbrowser.open("https://www.youtube.com")
+    elif 'open google' in query:
+        webbrowser.open("https://www.google.com")
+    elif 'google search' in query:
+        query = query.replace("search", "")
+        searchOnGoogle(query)
+    elif 'youtube search' in query:
+        query = query.replace("search youtube", "")
+        searchOnYoutube()
+    elif "open whatsapp" in query:
+        os.system('start whatsapp:')
+    elif "open code" in query:
+        subprocess.run(["C:\\Program Files\\ldplayer9box\\New folder\\PyCharm Edu 2022.2.2\\bin\\pycharm64.exe"])
+    elif "open word" in query:
+        os.system('start winword')
+    elif "open excel" in query:
+        os.system('start excel')
+    elif "open powerpoint" in query:
+        os.system('start powerpnt')
+    elif "open notepad" in query:
+        os.system('start notepad.exe')
+    elif "open clock" in query:
+        os.system('start ms-clock:')
+    elif "open calculator" in query:
+        os.system('calc')
+    elif "open settings" in query:
+        os.system('start ms-settings:')
+    elif "introduce your self" in query:
+        introduce()
+    elif "set alarm" in query:
+        set_alarm()
+    elif "news" in query:
+        get_news()
+    elif "tell me a joke" in query:
+        tell_joke()
+    elif "take a screenshot" in query:
+        take_screenshot()
+    elif "take selfie" in query:
+        take_selfie()
+    elif "shutdown" in query:
+        os.system('shutdown /s /t 1')
+    elif "restart" in query:
+        os.system("shutdown /r /t 1")
+    elif "cpu usage" in query:
+        usage = str(psutil.cpu_percent())
+        speak('CPU usage is at ' + usage)
+    elif "battery status" in query:
+        battery = psutil.sensors_battery()
+        speak("Battery is at ")
+        speak(str(battery.percent) + ' percent' if battery else 'unknown')
+    elif "send message" in query.lower():
+        send_whatsapp_message()
+    elif "bye" in query:
+        goodbye_messages =[
+                            "Goodbye! Thanks for chatting with me.",
+                            "Take care and have a great day!",
+                            "Bye for now! It was great talking with you.",
+                            "Thanks for stopping by! Have a wonderful day.",
+                            "See you later! It was nice to chat with you.",
+                           ]
+        goodbye = random.choice(goodbye_messages)
+        speak(goodbye)
+        sys.exit()
+    else:
+        answer = Reply(query)
+        print(answer)
+        speak(answer)
+
+
 if __name__ == '__main__':
     greet()
     while True:
-        query=takeCommand().lower()
-        ans=Reply(query)
-        print(ans)
-        speak(ans)
-        if 'open youtube' in query:
-            webbrowser.open("www.youtube.com")
-        elif 'open google' in query:
-            webbrowser.open("www.google.com")
-        elif 'google search' in query:
-            query = query.replace("search", "")
-            searchOnGoogle(query)
-        elif 'youtube search' in query:
-            query = query.replace("search youtube", "")
-            searchOnYoutube()
-        elif "open whatsapp" in query:
-            subprocess.run(["C:\\Users\\Parth\\AppData\\Local\\WhatsApp\\WhatsApp.exe"])
-        elif "open code" in query:
-            subprocess.run(["C:\\Program Files\\ldplayer9box\\New folder\\PyCharm Edu 2022.2.2\\bin\\pycharm64.exe"])
-        elif "open word" in query:
-            os.startfile('C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Microsoft Office\\Microsoft Word 2019.lnk')
-        elif "open excel" in query:
-            os.startfile('C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Microsoft Office\\Microsoft Excel 2019.lnk')
-        elif "open powerpoint" in query:
-            os.startfile('C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Microsoft Office\\Microsoft PowerPoint 2019.lnk')
-        elif "open notepad" in query:
-            os.system('start notepad.exe')
-        elif "open clock" in query:
-            os.system('start ms-clock:')
-        elif "open calculator" in query:
-            os.system('calculator')
-        elif "open settings" in query:
-            open_settings()
-        elif "introduce your self" in query:
-            introduce()
-        elif "set alarm" in query:
-            set_alarm()
-        elif "news" in query:
-            get_news(api_key_news)
-        elif "tell me a joke" in query:
-            tell_joke()
-        elif "take a screenshot" in query:
-            take_screenshot()
-        elif "take selfie" in query:
-            take_selfie()
-        elif "shutdown" in query:
-            os.system('shutdown /s /t 1')
-        elif "restart" in query:
-            os.system("shutdown /r /t 1")
-        elif "cpu usage" in query:
-            usage = str(psutil.cpu_percent())
-            speak('CPU usage is at ' + usage)
-        elif "battery status" in query:
-            battery = psutil.sensors_battery()
-            speak("Battery is at ")
-            speak(battery.percent)
-        elif "send message" in query.lower():
-            send_whatsapp_message()
-        elif "bye" in query:
-            goodbye_messages =[
-                                "Goodbye! Thanks for chatting with me.",
-                                "Take care and have a great day!",
-                                "Bye for now! It was great talking with you.",
-                                "Thanks for stopping by! Have a wonderful day.",
-                                "See you later! It was nice to chat with you.",
-                               ]
-            goodbye = random.choice(goodbye_messages)
-            speak(goodbye)
-            exit()
-        else:
-            pass
+        query = takeCommand().lower()
+        if query == 'none':
+            continue
+        try:
+            handle(query)
+        except Exception as error:
+            print(error)
+            speak("Sorry, I could not do that.")
